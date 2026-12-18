@@ -1,0 +1,9 @@
+{
+  "name": "@ashvin-ui/styles",
+  "version": "0.1.0",
+  "description": "Design tokens and component styles shared by every Ashvin UI Toolkit package",
+  "style": "index.css",
+  "files": ["tokens.css", "components.css", "index.css"],
+  "exports": { ".": "./index.css", "./tokens.css": "./tokens.css", "./components.css": "./components.css" },
+  "sideEffects": ["*.css"]
+}

@@ -1,0 +1,110 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../packages/styles/tokens.css"></head>
+<body><div id="out"></div>
+<script type="module">
+// Renders every story with the web components and reports the ash-* classes inside each shadow tree,
+// then runs a few interaction checks. Results land on window.result.
+import '../packages/web-components/dist/ashvin-ui.js';
+const { stories } = await import('./stories.mjs');
+const kebab = (s) => s.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
+const walk = (root, set) => {
+  for (const el of root.querySelectorAll('*')) {
+    for (const t of el.classList) if (t.startsWith('ash-')) set.add(t);
+    if (el.shadowRoot) walk(el.shadowRoot, set);
+  }
+};
+const out = {};
+const host = document.getElementById('out');
+for (const s of stories()) {
+  const el = document.createElement(s.tag);
+  for (const p of s.props) {
+    const v = s.args[p.name];
+    if (v === undefined || v === null) continue;
+    if (p.type === 'boolean') { if (v) el.setAttribute(kebab(p.name), ''); else el.setAttribute(kebab(p.name), 'false'); }
+    else if (p.type === 'json') el.setAttribute(kebab(p.name), JSON.stringify(v));
+    else el.setAttribute(kebab(p.name), String(v));
+  }
+  if (s.text) el.textContent = s.text;
+  if (s.id === 'field') el.innerHTML = '<input>';
+  if (s.id === 'tooltip' && !s.text) el.textContent = 'x';
+  host.append(el);
+  await new Promise((r) => setTimeout(r));
+  const set = new Set();
+  walk(el.shadowRoot, set);
+  out[s.key] = { classes: [...set].sort() };
+}
+host.textContent = '';
+
+// ---- interaction checks ----
+const checks = [];
+const check = (name, ok) => checks.push([name, !!ok]);
+const tick = () => new Promise((r) => setTimeout(r, 20));
+const make = (html) => { const d = document.createElement('div'); d.innerHTML = html; host.append(d); return d.firstElementChild; };
+const sr = (el, sel) => el.shadowRoot.querySelector(sel);
+
+{ // split button: main action and menu select
+  const el = make(`<ash-split-button label="Re-request" items='[{"label":"Appeal","value":"appeal"}]'></ash-split-button>`); await tick();
+  let got = []; el.addEventListener('ash-action', () => got.push('action')); el.addEventListener('ash-select', (e) => got.push(e.detail.value));
+  sr(el, '[data-act=main]').click(); sr(el, '[data-menu-toggle]').click(); await tick();
+  check('split button opens its menu', sr(el, '[role=menu]'));
+  sr(el, '[data-menu-item]').click(); await tick();
+  check('split button fires action then select', got.join() === 'action,appeal');
+  check('split button menu closes after choosing', !sr(el, '[role=menu]'));
+}
+{ // menu: Escape closes, outside click closes
+  const el = make(`<ash-menu items='[{"label":"A","value":"a"}]'></ash-menu>`); await tick();
+  sr(el, 'button').click(); await tick();
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); await tick();
+  check('menu closes on Escape', !sr(el, '[role=menu]'));
+  sr(el, 'button').click(); await tick();
+  document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true })); await tick();
+  check('menu closes on outside click', !sr(el, '[role=menu]'));
+}
+{ // nested menu inside a task card stays open (events from nested elements must not toggle the parent)
+  const el = make(`<ash-task-card status="you" heading="X" menu='[{"label":"A","value":"a"}]'></ash-task-card>`); await tick();
+  const m = sr(el, 'ash-menu'); sr(m, 'button').click(); await tick(); await tick();
+  check('menu inside a task card stays open', sr(el, 'ash-menu') === m && sr(m, '[role=menu]'));
+}
+{ // filter panel: pick options, counts, clear
+  const el = make(`<ash-filter-panel categories='[{"key":"t","label":"Type","multi":true,"options":[{"value":"a","label":"A"},{"value":"b","label":"B"}]}]'></ash-filter-panel>`); await tick();
+  let last; el.addEventListener('ash-change', (e) => (last = e.detail.value));
+  sr(el, '[data-menu-toggle]').click(); await tick();
+  sr(el, '[data-value=a]').click(); await tick(); sr(el, '[data-value=b]').click(); await tick();
+  check('filter panel multi-select', JSON.stringify(last) === '{"t":["a","b"]}');
+  check('filter button shows the active count', sr(el, '.ash-ctl .ash-count')?.textContent === '1');
+  sr(el, '[data-act=clearall]').click(); await tick();
+  check('filter panel clear all', JSON.stringify(last) === '{}');
+}
+{ // table: select all, sort
+  const el = make(`<ash-data-table selectable columns='[{"key":"n","label":"N","sortable":true}]' rows='[{"id":1,"n":"a"},{"id":2,"n":"b"}]'></ash-data-table>`); await tick();
+  let sel, sort; el.addEventListener('ash-selection-change', (e) => (sel = e.detail.selected)); el.addEventListener('ash-sort', (e) => (sort = e.detail));
+  sr(el, '[data-act=all]').click(); await tick();
+  check('table select all', JSON.stringify(sel) === '[1,2]');
+  sr(el, '[data-act=row]').click(); await tick();
+  check('table header goes indeterminate', sr(el, '[data-act=all]').indeterminate);
+  sr(el, '[data-act=sort]').click(); await tick();
+  check('table sort event', sort && sort.key === 'n' && sort.dir === 'asc');
+}
+{ // dialog: Escape and close button
+  const el = make(`<ash-dialog open heading="Edit item"></ash-dialog>`); await tick();
+  let closed = 0; el.addEventListener('ash-close', () => closed++);
+  sr(el, '.ash-dialog').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true })); await tick();
+  check('dialog closes on Escape', closed === 1 && !el.open);
+}
+{ // stage tabs: arrow keys
+  const el = make(`<ash-stage-tabs value="qual" stages='[{"id":"qual","name":"Q"},{"id":"dc","name":"D"}]'></ash-stage-tabs>`); await tick();
+  sr(el, '[aria-selected=true]').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, composed: true })); await tick();
+  check('stage tabs move with arrow keys', el.value === 'dc');
+}
+{ // input keeps focus while typing (no re-render)
+  const el = make(`<ash-input value="a"></ash-input>`); await tick();
+  const input = sr(el, 'input'); input.focus(); input.value = 'ab'; input.dispatchEvent(new Event('input', { bubbles: true, composed: true })); await tick();
+  check('input keeps its element while typing', sr(el, 'input') === input && el.value === 'ab');
+}
+{ // assignee picker
+  const el = make(`<ash-assignee-picker value="" people='["J. Park"]'></ash-assignee-picker>`); await tick();
+  let v; el.addEventListener('ash-change', (e) => (v = e.detail.value));
+  sr(el, '[data-menu-toggle]').click(); await tick(); sr(el, '[data-menu-item="J. Park"]').click(); await tick();
+  check('assignee picker assigns', v === 'J. Park' && sr(el, '.ash-avatar').textContent === 'JP');
+}
+window.result = { stories: out, checks };
+</script></body></html>

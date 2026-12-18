@@ -1,0 +1,83 @@
+/* Ashvin UI Toolkit design tokens.
+   Every component reads these custom properties, so a theme only has to override them.
+   They inherit through shadow roots, so the web components pick them up too. */
+:root {
+  /* Surfaces */
+  --ash-bg: #F3F7F8;
+  --ash-surface: #FFFFFF;
+  --ash-sunk: #E9F1F4;
+  --ash-hover: #F6FAFB;
+  --ash-selected: #EEF6F8;
+  --ash-line: #E1E6EA;
+  --ash-line-soft: #EDF1F3;
+  --ash-line-strong: #C9D3DA;
+  --ash-scrim: rgba(20, 32, 31, .45);
+
+  /* Text */
+  --ash-fg: #111827;
+  --ash-fg-2: #374151;
+  --ash-muted: #4B5563;
+  --ash-faint: #6B7280;
+  --ash-disabled: #9AA5AE;
+
+  /* Brand */
+  --ash-accent: #0A4E5D;
+  --ash-accent-hover: #083F4B;
+  --ash-accent-fg: #FFFFFF;
+  --ash-accent-soft: #E3F3F7;
+  --ash-focus: rgba(10, 78, 93, .14);
+
+  /* Status: "you" = needs attention, "wait" = waiting on someone else, "run" = Ashvin is working on it */
+  --ash-you: #BE4B36;
+  --ash-you-bg: #FBEDEA;
+  --ash-you-soft: #FEF5F4;
+  --ash-failed: #B42318;
+  --ash-wait: #6941C6;
+  --ash-wait-bg: #F1ECFB;
+  --ash-run: #0A4E5D;
+  --ash-run-bg: #E3F3F7;
+  --ash-done: #1F7A55;
+  --ash-done-bg: #E6F4EE;
+  --ash-done-soft: #EDF5F2;
+  --ash-warn: #7A5600;
+  --ash-warn-bg: #FCF1D3;
+  --ash-warn-dot: #D9A30A;
+  --ash-idle: #B8C0C8;
+
+  /* Type */
+  --ash-sans: ui-sans-serif, system-ui, -apple-system, "SF Pro Text", "Segoe UI", sans-serif;
+  --ash-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --ash-text-xs: 11px;
+  --ash-text-sm: 12px;
+  --ash-text-md: 13px;
+  --ash-text-base: 14px;
+  --ash-text-lg: 17px;
+  --ash-text-xl: 20px;
+  --ash-weight-regular: 400;
+  --ash-weight-medium: 500;
+  --ash-weight-semibold: 600;
+  --ash-label-tracking: .07em;
+
+  /* Shape and depth */
+  --ash-radius-sm: 6px;
+  --ash-radius-md: 9px;
+  --ash-radius-lg: 10px;
+  --ash-radius-xl: 12px;
+  --ash-radius-dialog: 16px;
+  --ash-radius-pill: 999px;
+  --ash-shadow-pop: 0 8px 24px rgba(17, 24, 39, .12), 0 2px 6px rgba(17, 24, 39, .06);
+  --ash-shadow-dialog: 0 24px 60px rgba(17, 24, 39, .22);
+
+  /* Sizes */
+  --ash-control-sm: 28px;
+  --ash-control-md: 32px;
+  --ash-control-lg: 36px;
+  --ash-space-1: 4px;
+  --ash-space-2: 8px;
+  --ash-space-3: 12px;
+  --ash-space-4: 16px;
+  --ash-space-5: 20px;
+  --ash-space-6: 24px;
+
+  --ash-ease: cubic-bezier(.2, .7, .2, 1);
+}

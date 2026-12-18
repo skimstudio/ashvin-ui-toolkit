@@ -1,0 +1,10 @@
+{
+  "name": "@ashvin-ui/core",
+  "version": "0.1.0",
+  "description": "Shared labels, ordering and helpers for every Ashvin UI Toolkit package",
+  "type": "module",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "exports": { ".": { "types": "./index.d.ts", "default": "./index.js" } },
+  "sideEffects": false
+}

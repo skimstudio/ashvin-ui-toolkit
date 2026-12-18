@@ -1,0 +1,13 @@
+{
+  "name": "@ashvin-ui/svelte",
+  "version": "0.1.0",
+  "description": "Ashvin UI Toolkit as Svelte 5 components",
+  "type": "module",
+  "svelte": "./src/index.js",
+  "exports": { ".": { "svelte": "./src/index.js", "default": "./src/index.js" } },
+  "files": ["src"],
+  "scripts": { "check": "svelte-check --workspace ." },
+  "peerDependencies": { "svelte": ">=5" },
+  "dependencies": { "@ashvin-ui/core": "0.1.0", "@ashvin-ui/icons": "0.1.0", "@ashvin-ui/styles": "0.1.0" },
+  "sideEffects": false
+}

@@ -1,0 +1,15 @@
+{
+  "name": "@ashvin-ui/web-components",
+  "version": "0.1.0",
+  "description": "Ashvin UI Toolkit as framework-free custom elements (ash-*)",
+  "type": "module",
+  "main": "dist/ashvin-ui.js",
+  "module": "src/index.js",
+  "exports": {
+    ".": { "import": "./src/index.js" },
+    "./bundle": "./dist/ashvin-ui.js"
+  },
+  "files": ["src", "dist"],
+  "dependencies": { "@ashvin-ui/core": "0.1.0", "@ashvin-ui/icons": "0.1.0", "@ashvin-ui/styles": "0.1.0" },
+  "sideEffects": ["src/index.js", "dist/*"]
+}
